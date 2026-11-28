@@ -1565,7 +1565,7 @@ main{max-width:1140px;margin:28px auto;padding:0 20px 40px;display:grid;grid-tem
     openSelect.value = cfg.isOpen ? 'true' : 'false';
     customMsgInput.value = cfg.customMessage || '';
 
-    const displayDate = cfg.formattedDeadline || cfg.deadlineDate || '10 November 2026';
+    const displayDate = cfg.formattedDeadline || cfg.deadlineDate || '3 December 2026';
     if (cfg.effectivelyOpen) {
       badge.className = 'mpl-badge badge-verified';
       badge.textContent = '● OPEN';
@@ -1659,7 +1659,7 @@ main{max-width:1140px;margin:28px auto;padding:0 20px 40px;display:grid;grid-tem
     const banner = document.getElementById('publicClosingBanner');
     const notice = document.getElementById('registrationStatusNotice');
     const ctaBtn = document.getElementById('ctaRegisterBtn');
-    const displayDate = cfg.formattedDeadline || '10 November 2026';
+    const displayDate = cfg.formattedDeadline || '3 December 2026';
 
     if (!cfg.effectivelyOpen) {
       if (banner) banner.textContent = 'Registrations closed on ' + displayDate;
