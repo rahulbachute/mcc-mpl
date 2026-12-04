@@ -83,6 +83,21 @@ main{max-width:1140px;margin:28px auto;padding:0 20px 40px;display:grid;grid-tem
 .mpl-role-summary{background:#eaf2ec;color:var(--turf2);padding:4px 8px;font-weight:700;font-size:.8rem;border-radius:2px;margin-bottom:6px}
 .mpl-role-disclaimer{font-size:.7rem;color:var(--muted);font-style:italic;margin-top:2px}
 .mpl-empty-msg{padding:24px;text-align:center;color:var(--muted);font-size:.95rem;background:#fff;border:1px dashed var(--line);margin:14px 0}
+/* Additional organiser category summary */
+.mpl-category-summary{background:#f0f4f1;border:1px solid var(--line);padding:16px;margin:0 0 18px}
+.mpl-category-summary h3{font-family:var(--disp);font-size:1.25rem;font-weight:500;text-transform:uppercase;margin:0 0 4px;color:var(--turf)}
+.mpl-category-summary-note{font-size:.82rem;color:var(--muted);margin:0 0 12px}
+.mpl-category-summary-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:9px}
+.mpl-category-count{background:#fff;border-left:4px solid var(--turf);padding:10px 12px;min-width:0}
+.mpl-category-count.mcc{border-left-color:var(--ball)}
+.mpl-category-count strong{display:block;font-family:var(--disp);font-size:1.7rem;line-height:1.1;color:var(--turf)}
+.mpl-category-count span{display:block;font-size:.78rem;font-weight:700;color:var(--muted);margin-top:4px}
+.mpl-category-bar-list{margin-top:14px;display:grid;gap:8px}
+.mpl-category-bar-row{display:grid;grid-template-columns:minmax(125px,190px) 1fr 34px;gap:8px;align-items:center;font-size:.82rem}
+.mpl-category-bar-track{height:10px;background:#dce5de;border-radius:8px;overflow:hidden}
+.mpl-category-bar-fill{height:100%;background:var(--turf);border-radius:8px;min-width:0}
+@media(max-width:480px){.mpl-category-bar-row{grid-template-columns:110px 1fr 28px;font-size:.75rem;gap:6px}}
+
 @media print{
   header, main, aside, footer, #adminBridgeIframe{display:none !important}
   body{background:#fff !important;margin:0 !important;padding:0 !important}
@@ -179,6 +194,12 @@ main{max-width:1140px;margin:28px auto;padding:0 20px 40px;display:grid;grid-tem
 
       <!-- Module 1: Category-wise Player Registration Review -->
       <div id="tabReview" class="mpl-tab-pane" style="display:block">
+        <section id="categoryRegistrationSummary" class="mpl-category-summary" aria-label="Category-wise registration summary">
+          <h3>Category-wise Registration Summary</h3>
+          <p class="mpl-category-summary-note">Live counts from the registrations loaded for this organiser session. MCC membership is shown separately and is not added again to total registrations.</p>
+          <div id="categoryRegistrationCards" class="mpl-category-summary-grid"></div>
+          <div id="categoryRegistrationBars" class="mpl-category-bar-list" aria-label="Registration counts by player category"></div>
+        </section>
         <div id="reviewKpiBar" class="mpl-kpi-bar"></div>
         <div class="mpl-filter-bar">
           <div class="mpl-fg" style="min-width:170px">
@@ -653,8 +674,43 @@ main{max-width:1140px;margin:28px auto;padding:0 20px 40px;display:grid;grid-tem
     else if (activeTab === 'deadline') renderDeadlineModule();
   }
 
+  // Additional summary: player categories plus a separate MCC membership metric.
+  function renderCategoryRegistrationSummary() {
+    const categories = [
+      { label: 'Boys (8 to below 15)', value: 'Boys - 8 yrs to below 15 yrs' },
+      { label: 'Boys (15–30)', value: 'Boys - 15 yrs to 30 yrs' },
+      { label: 'Girls (8 to below 15)', value: 'Girls - 8 yrs to below 15 yrs' },
+      { label: 'Women (15+)', value: "Women's - 15 yrs and above" },
+      { label: 'Men (31+)', value: "Men's - 31 yrs and above" }
+    ];
+    const counts = categories.map(c => ({
+      label: c.label,
+      count: allRows.filter(r => String(r.category || '').trim() === c.value).length
+    }));
+    const mccMembers = allRows.filter(r =>
+      String(r.isMccMember || '').trim().toLowerCase() === 'yes' ||
+      String(r.paymentExemption || '').trim().toLowerCase() === 'mcc member exemption' ||
+      String(r.memberName || '').trim() !== ''
+    ).length;
+
+    const cards = counts.map(c =>
+      '<div class="mpl-category-count"><strong>' + c.count + '</strong><span>' + esc(c.label) + '</span></div>'
+    ).join('') +
+      '<div class="mpl-category-count mcc"><strong>' + mccMembers + '</strong><span>MCC Members</span></div>';
+    document.getElementById('categoryRegistrationCards').innerHTML = cards;
+
+    const maxCount = Math.max(1, ...counts.map(c => c.count));
+    document.getElementById('categoryRegistrationBars').innerHTML = counts.map(c => {
+      const width = Math.round((c.count / maxCount) * 100);
+      return '<div class="mpl-category-bar-row"><span>' + esc(c.label) + '</span>' +
+        '<div class="mpl-category-bar-track"><div class="mpl-category-bar-fill" style="width:' + width + '%"></div></div>' +
+        '<strong>' + c.count + '</strong></div>';
+    }).join('');
+  }
+
   // MODULE 1: Category-wise Player Registration Review
   function renderReviewModule() {
+    renderCategoryRegistrationSummary();
     const searchVal = (document.getElementById('reviewSearch').value || '').trim().toLowerCase();
     const categoryVal = document.getElementById('reviewCategory').value;
     const paymentVal = document.getElementById('reviewPayment').value;
